@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>배고픈 솥</title>
-<meta name="claude:search" content="배고픈 솥: 도깨비의 가마솥을 몰고 세상을 돌아다니며 콩, 귤, 닭, 장독, 자동차, 집, 아파트, 산을 차례로 먹고 점점 커져서 달까지 삼키는 3D 게임. A 3D eat-and-grow game like Katamari or Hole.io: roam an endless Korean village as a hungry cauldron, swallow anything smaller than you, and grow from a bean to the moon.">
+<title>배고픈 불가사리</title>
+<meta name="claude:search" content="배고픈 불가사리: 쇠를 먹고 크는 옛이야기 괴물 불가사리의 아기가 되어 세상을 돌아다니며 콩, 귤, 닭, 장독, 자동차, 집, 아파트, 산을 차례로 먹고 점점 커져서 달까지 삼키는 3D 게임. A 3D eat-and-grow game like Katamari or Hole.io: roam an endless Korean village as a baby bulgasari, the iron-eating beast of Korean folklore, swallow anything smaller than you, and grow from a bean to the moon.">
 <meta name="description" content="돌아다니며 먹고 커지세요. 콩에서 시작해 달까지 삼킵니다.">
 <meta name="theme-color" content="#23252e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="cv" role="img" aria-label="솥이 돌아다니는 세상"></canvas>
+<canvas id="cv" role="img" aria-label="아기 불가사리가 돌아다니는 세상"></canvas>
 <div id="hud" hidden>
   <div id="me"><p id="size">8.4cm</p><div id="bar"><i></i></div><p id="next"></p></div>
   <p id="clock">0:00</p>
@@ -26,7 +26,7 @@
 </div>
 <div id="stick" hidden><i></i></div>
 <button id="mute" type="button" aria-pressed="false">소리</button>
-<section id="title"><h1>배고픈 솥</h1><p>콩 한 알부터 달까지 삼키세요.</p><button id="go" type="button">먹으러 가기</button><p id="best"></p><p class="how">나보다 작으면 먹고, 크면 막힙니다.<br><span class="touch">화면을 끌어서 움직입니다.</span><span class="keys">방향키로 움직이고 스페이스로 돌진합니다.</span></p></section>
+<section id="title"><h1>배고픈 <span>불가사리</span></h1><p>쇠를 먹고 큰다던 옛이야기 괴물, 이번엔 다 먹습니다.</p><button id="go" type="button">먹으러 가기</button><p id="best"></p><p class="how">나보다 작으면 먹고, 크면 막힙니다.<br><span class="touch">화면을 끌어서 움직입니다.</span><span class="keys">방향키로 움직이고 스페이스로 돌진합니다.</span></p></section>
 <section id="end" hidden><h2>달까지 삼켰습니다</h2><p id="time"></p><p id="rank"></p><ul id="menu"></ul><button id="again" type="button">다시 배고파지기</button></section>
 <p id="fail" hidden>이 기기의 브라우저가 3D 화면(WebGL)을 열지 못했습니다. 다른 브라우저에서 열어 주세요.</p>
 <script type="module" src="app.js"></script>

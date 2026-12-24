@@ -65,7 +65,7 @@ export class Game {
     const k = topTier(this.P); if (k > this.tier) { this.tier = k; this.world.prune(this.P); ev.push({ type: "tier", k }); }
     if (!this.moon && this.P > 150) { const a = Math.atan2(this.vz, this.vx); this.moon = { x: this.x + Math.cos(a) * 1900, z: this.z + Math.sin(a) * 1900, size: MOON }; ev.push({ type: "moon" }); }
     if (this.moon) {
-      const m = this.moon, ex = m.x - this.x, ez = m.z - this.z, d = Math.hypot(ex, ez) || 1, run = this.P * SPEED * (this.P >= MOON_AT ? 0.5 : 0);   // it flees once it can be swallowed, but slower than the pot
+      const m = this.moon, ex = m.x - this.x, ez = m.z - this.z, d = Math.hypot(ex, ez) || 1, run = this.P * SPEED * (this.P >= MOON_AT ? 0.5 : 0);   // it flees once it can be swallowed, but slower than you
       if (d < 2400) { m.x += (ex / d) * run * dt; m.z += (ez / d) * run * dt; }
       if (d < this.P + m.size * 0.6) { if (this.P >= MOON_AT) { this.won = true; this.eaten["달"] = 1; this.total++; ev.push({ type: "win" }); } else { const near = this.P * 0.9 + m.size * 0.9; if (d < near) { this.x = m.x - (ex / d) * near; this.z = m.z - (ez / d) * near; } } }
     }

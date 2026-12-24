@@ -1,5 +1,5 @@
 // Offline support: the app shell is network-first (so updates show up) and falls back to the cache.
-const CACHE = "hungry-pot-v1";
+const CACHE = "bulgasari-v1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "world.js", "models.js", "sound.js", "vendor/three.module.min.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -9,7 +9,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hungry-pot-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bulgasari-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

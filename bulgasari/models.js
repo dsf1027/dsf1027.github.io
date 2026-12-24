@@ -1,4 +1,4 @@
-// Fifty things and one pot, built from a handful of primitives. Footprint radius is about 1, standing on y = 0, front towards +z.
+// Fifty things and one hungry baby beast, built from a handful of primitives. Footprint radius is about 1, standing on y = 0, front towards +z.
 import * as T from "./vendor/three.module.min.js";
 const col = new T.Color();
 class Kit {
@@ -17,7 +17,7 @@ class Kit {
   windows(c, w, d, y0, y1, nx, ny, sz) { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u = ((i + 0.5) / nx - 0.5), y = y0 + ((y1 - y0) * (j + 0.2)) / ny, h = ((y1 - y0) / ny) * 0.55; this.b(c, u * w, y, 0, (w / nx) * sz, h, d + 0.03); } return this; }
   geo() { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(this.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(this.q, 3)); return g; }
 }
-const BOX = new T.BoxGeometry(1, 1, 1), BALL = new T.SphereGeometry(1, 11, 8), IRON = "#4a4e5b", RED = "#e0452f", GOLD = "#f0b429", GREEN = "#4f9d58", PINE = "#2f7050", WOOD = "#8f5530", STRAW = "#e2b65a", WHITE = "#fbf7ec", BLUE = "#3f86c9", GREY = "#a9adb3", DARK = "#33303a";
+const BOX = new T.BoxGeometry(1, 1, 1), BALL = new T.SphereGeometry(1, 11, 8), SOFT = new T.SphereGeometry(1, 24, 16), RED = "#e0452f", GOLD = "#f0b429", GREEN = "#4f9d58", PINE = "#2f7050", WOOD = "#8f5530", STRAW = "#e2b65a", WHITE = "#fbf7ec", BLUE = "#3f86c9", GREY = "#a9adb3", DARK = "#33303a";
 const pi = Math.PI, HALF = pi / 2;
 const M = {
   "콩": (k) => k.s("#e8c987", 0, 0.7, 0, 0.92, 0.72, 0.75).s("#7a5230", 0.1, 0.75, 0.68, 0.24, 0.12, 0.1),
@@ -76,16 +76,16 @@ const CONE = new T.ConeGeometry(1, 1, 7), HILL = new T.ConeGeometry(1, 1, 7).toN
 export const make = (name) => { const k = new Kit(); M[name](k); return k.geo(); };
 export const known = Object.keys(M);
 
-// The hero: an iron cauldron whose lid is its jaw. Radius 1.
-export function pot() {
-  const root = new T.Group(), mat = new T.MeshLambertMaterial({ vertexColors: true }), mesh = (k, m = mat) => { const o = new T.Mesh(k.geo(), m); o.castShadow = o.receiveShadow = true; return o; };
-  const bodyK = new Kit(); bodyK.c(IRON, 0, 0.28, 0, 0.86, 0.5, 0.34, 22).c(IRON, 0, 0.6, 0, 0.98, 0.86, 0.36, 22).c("#666b7a", 0, 0.93, 0, 1.06, 1.04, 0.1, 22).c("#a3262f", 0, 1.0, 0, 0.86, 0.86, 0.045, 22).s("#ee6a78", 0, 1.03, 0.36, 0.38, 0.08, 0.5); for (const s of [-1, 1]) bodyK.b("#666b7a", s * 1.08, 0.72, 0, 0.26, 0.12, 0.42);
-  for (const s of [-1, 1]) bodyK.s("#e0676b", s * 0.6, 0.72, 0.76, 0.15, 0.09, 0.08);
-  for (let i = 0; i < 7; i++) { const a = -0.75 + i * 0.25; bodyK.b(WHITE, Math.sin(a) * 0.93, 1.02, Math.cos(a) * 0.93, 0.15, 0.13, 0.07, a); }
-  const body = mesh(bodyK), hinge = new T.Group(), lidK = new Kit(); hinge.position.set(0, 1.04, -0.9);
-  lidK.c("#666b7a", 0, 0, 0.9, 1.0, 1.04, 0.1, 22).s(IRON, 0, 0.08, 0.9, 0.96, 0.34, 0.96).c("#666b7a", 0, 0.4, 0.9, 0.14, 0.09, 0.16, 10).c("#a3262f", 0, -0.03, 0.9, 0.86, 0.86, 0.04, 20); for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.3; lidK.b(WHITE, Math.sin(a) * 0.9, -0.11, 0.9 + Math.cos(a) * 0.9, 0.15, 0.12, 0.07, a); }
-  for (const s of [-1, 1]) lidK.s(IRON, s * 0.36, 0.3, 1.42, 0.31, 0.3, 0.27).s(WHITE, s * 0.36, 0.4, 1.5, 0.29, 0.31, 0.27).s("#1d1c22", s * 0.35, 0.45, 1.71, 0.14, 0.17, 0.09).s(WHITE, s * 0.35 + 0.05, 0.53, 1.785, 0.05);   // eyes ride on the lid, so they show from above and behind
-  hinge.add(mesh(lidK)); const feet = [-1, 1].map((s) => { const f = mesh(new Kit().c("#2b2d34", 0, -0.32, 0, 0.13, 0.12, 0.4, 8).s("#2b2d34", 0, -0.3, 0.1, 0.2, 0.12, 0.3)); f.position.set(s * 0.36, 0.4, 0); return f; });
-  const trunk = new T.Group(); trunk.add(body, hinge); root.add(trunk, ...feet); return { root, trunk, hinge, feet };
+// The hero: a baby bulgasari, the iron-eating beast of old Korean tales. Round body, big head, short trunk, gold claws, iron plates. The skull hinges open to eat.
+export function beast() {
+  const root = new T.Group(), mat = new T.MeshLambertMaterial({ vertexColors: true }), mesh = (k) => { const o = new T.Mesh(k.geo(), mat); o.castShadow = o.receiveShadow = true; return o; }, SKIN = "#f77f63", DEEP = "#e0603f", CREAM = "#ffe3cf", PINK = "#ff9db0", INKY = "#2a1a26", CLAW = "#ffd23a", PLATE = "#5b6480";
+  const B = new Kit(); B.add(SOFT, SKIN, 0, 0.72, -0.28, 0.78, 0.62, 0.8).add(SOFT, CREAM, 0, 0.58, -0.1, 0.62, 0.5, 0.74).add(SOFT, SKIN, 0, 0.78, 0.4, 0.86, 0.36, 0.68).add(SOFT, "#b8304a", 0, 0.98, 0.42, 0.72, 0.2, 0.55).add(SOFT, "#ff7f92", 0, 1.08, 0.6, 0.38, 0.12, 0.38);
+  for (const [z, h] of [[-0.35, 0.3], [-0.68, 0.36], [-0.96, 0.26]]) B.add(CONE, PLATE, 0, 1.32 + (z + 0.35) * 0.62, z, 0.2, h, 0.17, -0.3 + z * 0.55); B.c(DEEP, 0, 0.72, -1.2, 0.07, 0.12, 0.5, 8, -0.7).s(CLAW, 0, 1.24, -1.42, 0.17);
+  for (const s of [-1, 1]) B.s(CREAM, s * 0.42, 0.98, 0.92, 0.09, 0.13, 0.08);
+  const H = new Kit(); H.add(SOFT, SKIN, 0, 0.34, 0.62, 0.95, 0.66, 0.8).add(SOFT, "#b8304a", 0, 0.03, 0.66, 0.7, 0.1, 0.58);
+  for (const s of [-1, 1]) H.add(SOFT, SKIN, s * 0.9, 0.52, 0.35, 0.36, 0.42, 0.14, 0, s * 0.35, 0).add(SOFT, PINK, s * 0.92, 0.52, 0.45, 0.23, 0.28, 0.1, 0, s * 0.35, 0).add(SOFT, INKY, s * 0.4, 0.5, 1.29, 0.17, 0.22, 0.1, -0.2, s * 0.3, 0).s("#ffffff", s * 0.4 + 0.05, 0.6, 1.385, 0.07).s("#ffffff", s * 0.4 - 0.06, 0.42, 1.385, 0.035).add(SOFT, PINK, s * 0.68, 0.24, 1.14, 0.17, 0.1, 0.08, 0, s * 0.6, 0).add(CONE, CLAW, s * 0.34, 1.05, 0.5, 0.12, 0.34, 0.12, 0, 0, -s * 0.25);
+  for (let i = 0; i < 6; i++) { const u = i / 5; H.add(SOFT, i % 2 ? DEEP : SKIN, Math.sin(u * 2) * 0.1, 0.24 - Math.sin(u * 2.6) * 0.16 + u * u * 0.3, 1.38 + u * 0.42, 0.2 - u * 0.05, 0.2 - u * 0.05, 0.16); } H.s(PINK, 0.1, 0.5, 1.88, 0.1, 0.1, 0.06);
+  const trunk = new T.Group(), hinge = new T.Group(); hinge.position.set(0, 1.0, -0.2); hinge.add(mesh(H)); trunk.add(mesh(B), hinge); root.add(trunk);
+  const feet = [[-0.45, 0.32], [0.45, 0.32], [0.45, -0.62], [-0.45, -0.62]].map(([x, z]) => { const k = new Kit(); k.c(DEEP, 0, -0.36, 0, 0.23, 0.26, 0.5, 12); for (const c of [-0.14, 0, 0.14]) k.s(CLAW, c, -0.32, 0.24, 0.07, 0.07, 0.09); const f = mesh(k); f.position.set(x, 0.4, z); f.userData.z = z; root.add(f); return f; }); return { root, trunk, hinge, feet };
 }
 export function moon() { const k = new Kit(); k.add(new T.SphereGeometry(1, 28, 20), "#fbe9a6", 0, 1, 0); for (const [a, b, r] of [[0.3, 0.5, 0.2], [-0.5, 0.2, 0.15], [0.1, -0.4, 0.24], [0.8, -0.1, 0.13], [-0.9, -0.35, 0.18], [2.2, 0.3, 0.2], [3.4, -0.2, 0.2], [4.4, 0.4, 0.17]]) k.s("#ecd07c", Math.sin(a) * Math.cos(b) * 0.95, 1 + Math.sin(b) * 0.95, Math.cos(a) * Math.cos(b) * 0.95, r, r, r); return k.geo(); }

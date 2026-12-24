@@ -1,4 +1,4 @@
-// Bites climb a pentatonic scale with the streak and drop in register as the pot grows. A quiet drum pattern keeps time.
+// Bites climb a pentatonic scale with the streak and drop in register as the beast grows. A quiet drum pattern keeps time.
 const PENTA = [0, 2, 4, 7, 9];
 export class Sound {
   on() { if (!this.c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(), k = c.createDynamicsCompressor(); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.7; this.out.connect(k).connect(c.destination); this.n = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.beat = 0; this.next = c.currentTime + 0.1; } if (this.c.state !== "running") this.c.resume(); }
