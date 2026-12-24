@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>땅굴 식구</title>
+<meta name="claude:search" content="땅굴 식구: 두더지, 개미, 토끼, 고슴도치, 아기 공룡 같은 귀여운 땅속 친구 열둘을 간식 먹여 키우며 마당에서 지구 반대편까지 12,742km를 파 내려가는 키우기 방치형 게임. A cute idle raising game: feed twelve little burrowing friends and dig from a Korean front yard through the mantle and core to the other side of the Earth.">
+<meta name="description" content="귀여운 땅속 친구들을 키워 지구 반대편까지 파세요.">
+<meta name="theme-color" content="#ffb3a1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 class="sr">땅굴 식구</h1>
+<main>
+  <canvas id="cv" role="img" aria-label="동물 친구들이 땅굴을 파는 단면"></canvas>
+  <div id="top"><p id="depth">0.0m</p><p id="layer"></p><div id="rock"><i></i></div></div>
+  <button id="mute" type="button" aria-pressed="false">소리</button>
+  <button id="find" type="button" hidden aria-label="땅에서 나온 물건 줍기"><canvas width="144" height="144"></canvas></button>
+  <p id="say" role="status"></p>
+</main>
+<section id="panel">
+  <div id="money"><p><b id="coins">0</b><span>원</span></p><button id="bookBtn" type="button">도감</button><button id="again" type="button">새 굴</button></div>
+  <div id="ups"></div>
+  <ul id="kin"></ul>
+</section>
+<dialog id="book" aria-labelledby="bookT"><h2 id="bookT">땅속 도감</h2><p id="bookN"></p><ul id="cards"></ul><button type="button" class="close">닫기</button></dialog>
+<dialog id="re" aria-labelledby="reT"><h2 id="reT"></h2><p id="reP"></p><div class="row"><button type="button" class="close">닫기</button><button type="button" id="reGo">새 굴 파기</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
