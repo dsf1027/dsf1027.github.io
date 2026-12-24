@@ -1,0 +1,29 @@
+/* A school sports day in the blue team's paint: flat poster blue, white chalk, red start button. */
+:root { color-scheme: light; --blue: #1c58b8; --deep: #123f8a; --red: #e03c2b; --white: #fff; --ink: #14233c; --sand: #dfa35a; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; background: var(--blue); color: var(--white); font: 16px/1.4 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; overflow: hidden; }
+h1, h2 { font-family: "Black Han Sans", "Apple SD Gothic Neo", sans-serif; font-weight: 400; margin: 0; line-height: 1.05; }
+button, input { font: inherit; color: inherit; } button { min-height: 44px; border: 0; border-radius: 4px; padding: 0 14px; background: var(--deep); cursor: pointer; white-space: nowrap; } button:hover { background: #0d3273; } button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #ffd23a; outline-offset: 2px; }
+.go { background: var(--red); font: 400 24px/1 "Black Han Sans", sans-serif; padding: 0 28px; min-height: 54px; } .go:hover { background: #c42f20; }
+#field { position: relative; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#sound { position: absolute; right: 10px; top: 10px; background: rgb(18 63 138 / .82); font-size: 14px; }
+#panel { padding: 14px clamp(12px, 3vw, 36px) 16px; } header { display: flex; align-items: baseline; gap: 16px; } h1 { font-size: 34px; flex: none; } #say { margin: 0; font-size: 18px; min-height: 26px; }
+#setup { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 10px 20px; margin-top: 10px; align-items: center; }
+#add { display: flex; gap: 6px; } #word { flex: 1; height: 48px; padding: 0 12px; border: 0; border-radius: 4px; background: #fff; color: var(--ink); font-size: 17px; } #word::placeholder { color: #5b6a82; opacity: 1; } #add button { height: 48px; }
+#team { list-style: none; display: flex; gap: 6px; margin: 0; padding: 3px; overflow-x: auto; }
+#team li { flex: none; display: grid; grid-template-columns: auto auto; background: #fff; color: var(--ink); border-radius: 4px; overflow: hidden; } #team b { padding: 5px 12px 0; font: 400 20px/1.2 "Black Han Sans", sans-serif; } #team b::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 7px; border: 2px solid var(--ink); background: var(--c); } #team small { padding: 0 12px 4px; font-size: 13px; grid-row: 2; } #team .x { grid-row: 1 / 3; grid-column: 2; background: none; padding: 0; width: 44px; font-size: 20px; color: #51607a; border-radius: 0; } #team .t { grid-row: 1 / 3; background: none; padding: 0; text-align: left; border-radius: 0; display: grid; } #team button:hover { background: #e8eefa; }
+#rules { grid-column: 1 / 3; display: flex; gap: 8px 20px; align-items: end; flex-wrap: wrap; } fieldset { border: 0; margin: 0; padding: 0; display: flex; } legend { font-size: 14px; padding: 0 0 4px; } fieldset label { position: relative; } fieldset input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; } fieldset span { display: grid; place-items: center; height: 46px; padding: 0 14px; background: var(--deep); } fieldset label:first-of-type span { border-radius: 4px 0 0 4px; } fieldset label:last-of-type span { border-radius: 0 4px 4px 0; } fieldset :checked + span { background: #fff; color: var(--ink); font-weight: 600; } fieldset :focus-visible + span { outline: 3px solid #ffd23a; outline-offset: 2px; }
+#go { margin-left: auto; min-width: 150px; } #all { height: 46px; }
+#live { margin-top: 10px; }
+#result { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; width: min(620px, calc(100% - 20px)); max-height: calc(100% - 24px); overflow: auto; background: #fff; color: var(--ink); border-radius: 6px; padding: 18px 20px; }
+#winner { font-size: clamp(28px, 6vw, 44px); } #ranks { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 18px; } #ranks li { display: flex; gap: 8px; border-bottom: 1px solid #ccd5e4; padding: 3px 0; } #ranks b { flex: 1; } #ranks i { font-style: normal; width: 34px; }
+#result .go { color: #fff; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .row button:not(.go) { background: #dde6f6; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 700px) {
+  #panel { padding: 8px 10px 10px; } header { display: block; } h1 { font-size: 26px; } #say { font-size: 15px; min-height: 22px; } #setup { grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 6px; } #rules { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } fieldset label { flex: 1; } fieldset span { padding: 0 2px; font-size: 15px; } #go, #all { width: 100%; margin: 0; height: 54px; }
+  #result { padding: 14px; } #ranks { grid-template-columns: 1fr 1fr; } .row .go { width: 100%; } .row button:not(.go) { flex: 1; padding: 0 6px; }
+}
+@media (max-height: 520px) { body { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) 330px; } #panel { overflow: auto; padding: 8px 12px; } header { display: block; } h1 { font-size: 22px; } #say { font-size: 14px; } #setup { grid-template-columns: minmax(0, 1fr); gap: 6px; } #rules { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } fieldset label { flex: 1; } fieldset span { padding: 0 2px; font-size: 14px; } #go { margin: 0; min-width: 0; } }

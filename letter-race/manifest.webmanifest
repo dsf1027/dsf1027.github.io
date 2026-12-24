@@ -1,0 +1,10 @@
+{
+  "name": "글자 운동회", "short_name": "글자 운동회",
+  "description": "낱말을 적으면 글자가 살아나 달립니다. 점심 메뉴도 커피 내기도 달리기로 정하세요.",
+  "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#1c58b8", "theme_color": "#1c58b8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

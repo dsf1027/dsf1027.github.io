@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글자 운동회</title>
+<meta name="claude:search" content="글자 운동회: 낱말을 적으면 한글 자모가 뼈대인 생물이 되어 걷기를 배우고 운동장에서 달리기 시합을 합니다. 점심 메뉴나 커피 내기를 정하는 추첨으로도 씁니다. Korean words become physics creatures that evolve to walk and race each other; a silly race-based picker, like marble race or horse race roulette.">
+<meta name="description" content="낱말을 적으면 글자가 살아나 달립니다. 점심 메뉴도 커피 내기도 달리기로 정하세요.">
+<meta name="theme-color" content="#1c58b8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="field"><canvas id="cv" role="img" aria-label="글자들이 달리는 운동장"></canvas>
+  <button id="sound" type="button" aria-pressed="true">소리 켜짐</button>
+  <div id="result" hidden>
+    <h2 id="winner"></h2>
+    <ol id="ranks"></ol>
+    <div class="row"><button type="button" id="again" class="go">한 판 더</button><button type="button" id="video">영상 저장</button><button type="button" id="share">링크 복사</button><button type="button" id="back">선수 바꾸기</button></div>
+  </div>
+</main>
+<section id="panel">
+  <header><h1>글자 운동회</h1><p id="say" role="status">낱말을 적으면 글자가 살아나 달립니다.</p></header>
+  <div id="setup">
+    <form id="add"><label class="sr" for="word">선수로 뛸 낱말</label><input id="word" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="선수 이름 (한글 네 글자까지)"><button type="submit">선수 등록</button></form>
+    <ul id="team" aria-label="출전 선수"></ul>
+    <div id="rules">
+      <fieldset><legend>무엇을 정하나요</legend><label><input type="radio" name="aim" value="first"><span>1등 뽑기</span></label><label><input type="radio" name="aim" value="last"><span>꼴찌 뽑기</span></label></fieldset>
+      <fieldset><legend>어떻게 겨루나요</legend><label><input type="radio" name="even" value="0"><span>실력대로</span></label><label><input type="radio" name="even" value="1"><span>똑같은 확률</span></label></fieldset>
+      <button id="all" type="button">모두 훈련</button>
+      <button id="go" type="button" class="go">출발</button>
+    </div>
+  </div>
+  <div id="live" hidden><button type="button" id="skip">결과 바로 보기</button></div>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

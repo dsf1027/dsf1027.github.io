@@ -1,0 +1,1 @@
+{ "name": "letter-race", "private": true, "type": "module", "scripts": { "test": "node --test tests/race.test.js", "serve": "python3 -m http.server 8080" } }
