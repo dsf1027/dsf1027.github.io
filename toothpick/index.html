@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이쑤시개 키우기</title>
+<meta name="claude:search" content="이쑤시개 키우기: 뿅망치를 때맞춰 치면 이쑤시개가 연필, 우산, 가로등을 거쳐 로켓까지 자라는 한 버튼 2D 게임. A one-button 2D timing game: bonk a toothpick with a toy hammer until it grows into a rocket.">
+<meta name="description" content="뿅망치 한 방에 쑥. 이쑤시개를 로켓으로 키우는 한 버튼 게임">
+<meta name="theme-color" content="#2f6b5e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<style>
+:root { color-scheme: light; --ink: #26313b; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #2f6b5e; color: var(--ink); font: 400 20px/1.35 "Black Han Sans", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: manipulation; display: block; cursor: pointer; }
+#top { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; align-items: baseline; gap: 12px; color: #fff; pointer-events: none; } #name { font-size: 34px; line-height: 1.1; } #len { font-size: 22px; flex: 1; } #top button { pointer-events: auto; font-size: 17px; }
+button { font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; cursor: pointer; touch-action: manipulation; } button:hover { background: #ffe9a8; } :focus-visible { outline: 4px solid #ffd23f; outline-offset: 2px; }
+#card { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(440px, calc(100% - 24px)); background: #fff; border-radius: 22px; padding: 18px; text-align: center; word-break: keep-all; } h1 { margin: 0; font-size: 40px; font-weight: 400; line-height: 1.1; } #card p { margin: 8px 0 14px; text-wrap: balance; } #card button { width: 100%; min-height: 56px; font-size: 24px; background: #e8432f; color: #fff; } #card button:hover { background: #c93320; } #card #again { background: #e8ecef; color: var(--ink); font-size: 18px; min-height: 44px; margin-top: 8px; }
+@media (max-height: 420px) { #card { padding: 10px 16px; bottom: 10px; } h1 { font-size: 28px; } #card p { margin: 2px 0 6px; font-size: 17px; } #card button { min-height: 46px; } #name { font-size: 26px; } }
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" role="button" aria-label="뿅망치 치기"></canvas>
+<div id="top"><span id="name"></span><span id="len"></span><button id="mute" type="button" aria-pressed="false">소리 켬</button></div>
+<div id="card" role="dialog" aria-labelledby="title"><h1 id="title"></h1><p id="text"></p><button id="go" type="button"></button><button id="again" type="button" hidden>이쑤시개부터 다시</button></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), cv = $("cv"), INK = "#26313b", KEY = "toothpick.v1", rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let g = cv.getContext("2d");
+// name, length in cm, good hits needed, height on screen, place
+const FORMS = [["이쑤시개", 6.5, 3, 24, 0], ["성냥", 8, 3, 27, 0], ["연필", 17, 3, 31, 0], ["칫솔", 19, 3, 33, 0], ["숟가락", 22, 4, 35, 0], ["국자", 32, 4, 38, 0], ["우산", 90, 4, 43, 1], ["빗자루", 130, 4, 46, 1], ["가로등", 800, 5, 52, 2], ["등대", 3000, 5, 56, 2], ["로켓", 6000, 5, 58, 3]], LAST = FORMS.length - 1;
+const PLACE = [["#2f6b5e", "#d9a066", "#c48a50"], ["#a8553f", "#e5c79c", "#cfab78"], ["#33689c", "#6fae6a", "#568f55"], ["#2a2f63", "#8d93a8", "#737990"]];
+let s = { form: 0, hits: 0, taps: 0, best: 0, over: false }; try { const o = JSON.parse(localStorage.getItem(KEY)), int = (v) => Number.isInteger(v) && v >= 0; if (o && FORMS[o.form] && int(o.hits) && o.hits < FORMS[o.form][2] && int(o.taps) && int(o.best)) s = { form: o.form, hits: o.hits, taps: o.taps, best: o.best, over: false }; } catch {} const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+
+// ---- sound ----
+let ac, muted = false; const wake = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch {} };
+function tone(f, d, len, v, to = f, type = "triangle") { if (!ac || muted || sim) return; const a = ac.currentTime + d, o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(to, a + len); e.gain.setValueAtTime(v, a); e.gain.exponentialRampToValueAtTime(0.001, a + len); o.connect(e).connect(ac.destination); o.start(a); o.stop(a + len); }
+
+// ---- rules ---- a marker swings along the bar; tap while it is on the green. The yellow middle counts double.
+let sim = false, playing = false, t = 0, mark = 0, phase = 0, zone = { c: 0.5, w: 0.3 }, swing = 0, hold = 0, pop = 0, wob = 0, morph = 0, streak = 0, fly = 0, bits = [], from = 0;
+const newZone = () => { const w = 0.32 - s.form * 0.016; zone = { w, c: rnd(w / 2 + 0.04, 0.96 - w / 2) }; }, speed = () => 0.62 + s.form * 0.045;
+function tap() {
+  if (!playing || hold > 0 || fly > 0) return; s.taps++; swing = 1; hold = 0.42; const d = Math.abs(mark - zone.c) / (zone.w / 2);
+  if (d <= 1) { const best = d < 0.3; streak++; s.hits += best ? 2 : 1; pop = 1; tone(520 + streak * 30, 0, 0.12, 0.2, 1300 + streak * 40, "square"); if (best) [900, 1200, 1600].forEach((f, i) => tone(f, 0.06 + i * 0.05, 0.15, 0.1)); say(best ? "완벽! 쑥쑥!" : ["쑥!", "뿅!", "쭉!"][s.taps % 3], best ? "#ffd23f" : "#fff"); sparks(best ? 16 : 7);
+    if (s.hits >= FORMS[s.form][2]) { if (s.form < LAST) { from = FORMS[s.form][3]; s.form++; s.hits = 0; morph = 1.3; hold = 1.3; sparks(24); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12 + i * 0.09, 0.3, 0.13)); } else { s.hits = FORMS[LAST][2] - 1; s.over = true; s.best = s.best ? Math.min(s.best, s.taps) : s.taps; const b = s.best; fly = 0.01; tone(70, 0, 3, 0.25, 260, "sawtooth"); const keep = { form: 0, hits: 0, taps: 0, best: b }; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch {} hud(); return; } } }
+  else { streak = 0; s.hits = Math.max(0, s.hits - 1); wob = 1; tone(200, 0, 0.3, 0.2, 90, "sawtooth"); say("삐끗!", "#ffb3a6"); } newZone(); save(); hud();
+}
+const tip = () => FLOOR - height(), say = (text, c) => bits.push({ x: W / 2, y: Math.max(20, tip() - 9), vx: 0, vy: -7, g: 0, t: 0, len: 0.9, text, c }), sparks = (n) => { for (let i = 0; i < n; i++) bits.push({ x: W / 2, y: tip(), vx: rnd(-40, 40), vy: rnd(-38, 6), g: 90, t: 0, len: 0.8, c: ["#ffd23f", "#ff7a5c", "#fff", "#7fe0c3"][i % 4], r: rnd(0.5, 1.1) }); };
+let W = 60, U = 8; let FLOOR = 60; const ease = (k) => 1 - (1 - k) ** 3, height = () => { const f = FORMS[s.form], n = FORMS[s.form + 1], k = f[3] + (n ? (n[3] - f[3]) * 0.7 : 3) * (s.hits / f[2]); return morph > 0 ? from + (k - from) * ease(clamp((1.3 - morph) / 0.6, 0, 1)) : k; };
+function step(dt) { t += dt; FLOOR += ((playing || fly ? 78 : 60) - FLOOR) * Math.min(1, dt * 8); hold = Math.max(0, hold - dt); swing = Math.max(0, swing - dt * 3.6); pop = Math.max(0, pop - dt * 2.6); wob = Math.max(0, wob - dt * 1.8); morph = Math.max(0, morph - dt); if (playing && hold <= 0 && !fly) { phase += dt * speed(); const p = phase % 2; mark = p < 1 ? p : 2 - p; } if (fly > 0) { fly += dt; if (!sim && Math.random() < 0.8) bits.push({ x: W / 2 + rnd(-3, 3), y: FLOOR - rise(), vx: rnd(-16, 16), vy: rnd(8, 30), g: 0, t: 0, len: 0.8, c: ["#ffd23f", "#ff7a3c", "#fff"][Math.floor(rnd(0, 3))], r: rnd(1, 2.6) }); if (fly > 4 && playing) { playing = false; card(true); } } for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += b.g * dt; } bits = bits.filter((b) => b.t < b.len); }
+const rise = () => (fly > 0.9 ? (fly - 0.9) ** 2.4 * 22 : 0);
+function hud() { const f = FORMS[s.form], n = FORMS[s.form + 1], v = f[1] + (n ? n[1] - f[1] : 0) * (s.hits / f[2]) * 0.7; $("name").textContent = f[0]; $("len").textContent = v < 100 ? (v < 10 ? v.toFixed(1) : Math.round(v)) + "cm" : (v < 1000 ? (v / 100).toFixed(1) : Math.round(v / 100)) + "m"; }
+
+// ---- drawing ----
+const fill = (c) => { g.fillStyle = c; g.fill(); g.stroke(); }, box = (x, y, w, h, r, c) => { g.beginPath(); g.roundRect(x, y, w, h, r); fill(c); }, oval = (x, y, a, b, c, line = true) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fillStyle = c; g.fill(); if (line) g.stroke(); }, poly = (c, ...p) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); fill(c); }, path = (c, d) => { const p = new Path2D(d); g.fillStyle = c; g.fill(p); g.stroke(p); };
+// Each thing stands on 0,0 and is 100 tall. The last value says where its face goes: x, y, size.
+const DRAW = [
+  () => { path("#f0c98a", "M-3 0L-4.5 -10L-4.5 -88L0 -100L4.5 -88L4.5 -10L3 0Z"); g.fillStyle = "#d9a65f"; g.fillRect(-3, -28, 1.6, 20); g.fillRect(1, -82, 1.6, 14); return [0, -58, 0.8]; },
+  () => { box(-5, -84, 10, 84, 1, "#f0c98a"); path("#e8432f", "M0 -100C12 -92 12 -74 5 -72L-5 -72C-12 -74 -12 -92 0 -100Z"); return [0, -48, 0.85]; },
+  () => { poly("#f3d3a2", -9, -84, 0, -100, 9, -84); poly(INK, -3, -94.6, 0, -100, 3, -94.6); box(-9, -84, 18, 68, 0, "#ffc52e"); g.fillStyle = "#e8a412"; g.fillRect(3.5, -82, 4, 64); box(-9, -17, 18, 7, 0, "#c9d1d8"); box(-9, -11, 18, 11, 3, "#ff8f9c"); return [0, -52, 1.2]; },
+  () => { box(-14, -98, 10, 24, 2, "#fff"); for (const y of [-92, -86, -80]) { g.beginPath(); g.moveTo(-13, y); g.lineTo(-5, y); g.stroke(); } path("#3fb8c4", "M-5 -100L4 -100Q8 -100 8 -92L6 -66L9 -50L9 -6Q9 0 3 0L-3 0Q-9 0 -9 -6L-9 -50L-6 -66L-6 -96Q-6 -100 -5 -100Z"); return [0, -34, 1.15]; },
+  () => { path("#cfd8df", "M-3.5 -62L-6 -6Q-6 0 0 0Q6 0 6 -6L3.5 -62Z"); oval(0, -79, 17, 21, "#dfe6eb"); oval(0, -79, 11.5, 15, "#c2ccd4", false); return [0, -78, 1.5]; },
+  () => { path("#cfd8df", "M-4 -30L-4 -92Q-4 -100 4 -100Q14 -100 14 -90L8 -90Q8 -94 5 -94Q4 -94 4 -91L4 -30Z"); path("#b9c4cc", "M-25 -32L25 -32Q25 0 0 0Q-25 0 -25 -32Z"); oval(0, -32, 25, 6, "#8f9ba5"); return [0, -14, 1.5]; },
+  () => { g.lineWidth *= 2.6; g.beginPath(); g.moveTo(0, -60); g.lineTo(0, -8); g.quadraticCurveTo(0, 0, -7, 0); g.quadraticCurveTo(-13, 0, -13, -8); g.stroke(); g.lineWidth /= 2.6; box(-1.5, -100, 3, 10, 1, "#ffd23f"); path("#e8432f", "M-44 -50C-40 -80 -20 -94 0 -94C20 -94 40 -80 44 -50Q36 -58 29 -50Q22 -58 14.5 -50Q7 -58 0 -50Q-7 -58 -14.5 -50Q-22 -58 -29 -50Q-36 -58 -44 -50Z"); path("#ff7a5c", "M0 -94C-10 -84 -14.5 -66 -14.5 -50Q-7 -58 0 -50Q7 -58 14.5 -50C14.5 -66 10 -84 0 -94Z"); return [0, -69, 1.5]; },
+  () => { box(-3, -100, 6, 72, 3, "#c98348"); path("#f2c14e", "M-7 -34L7 -34Q13 -20 20 0L-20 0Q-13 -20 -7 -34Z"); for (const x of [-10, -3.4, 3.4, 10]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x * 0.6, -13); g.stroke(); } box(-10, -39, 20, 8, 2, "#e8432f"); return [0, -22, 1.05]; },
+  () => { box(-11, -6, 22, 6, 1.5, "#4d5c68"); box(-3, -84, 6, 78, 0, "#6b7c89"); path("#6b7c89", "M-3 -78Q-3 -98 16 -98L24 -98L24 -93L16 -93Q3 -93 3 -78Z"); path("#fff0a8", "M13 -93L33 -93L30 -82L16 -82Z"); g.globalAlpha = 0.25; g.beginPath(); g.moveTo(16, -81); g.lineTo(30, -81); g.lineTo(44, 0); g.lineTo(4, 0); g.fillStyle = "#fff0a8"; g.fill(); g.globalAlpha = 1; box(-8, -52, 16, 19, 4, "#ffd23f"); return [0, -43, 1]; },
+  () => { box(-22, -6, 44, 6, 1.5, "#8d99a4"); path("#fff", "M-17 -6L-11 -76L11 -76L17 -6Z"); poly("#e8432f", -15.8, -20, -14.3, -38, 14.3, -38, 15.8, -20); poly("#e8432f", -12.7, -57, -11.4, -72, 11.4, -72, 12.7, -57); box(-14, -79, 28, 4, 1, INK); box(-8, -91, 16, 12, 1, "#ffe887"); path("#e8432f", "M-11 -91Q0 -100 11 -91Z"); return [0, -47, 1.25]; },
+  () => { path("#e8432f", "M-14 -34L-27 -14L-27 0L-13 -10Z"); path("#e8432f", "M14 -34L27 -14L27 0L13 -10Z"); box(-8, -10, 16, 8, 1, "#4d5c68"); path("#f4f6f8", "M0 -100C18 -84 18 -52 14 -8L-14 -8C-18 -52 -18 -84 0 -100Z"); path("#e8432f", "M0 -100C8 -93 12.5 -84 14.5 -76L-14.5 -76C-12.5 -84 -8 -93 0 -100Z"); g.fillStyle = "#ffd23f"; g.fillRect(-14.3, -25, 28.6, 6); return [0, -50, 1.5]; },
+];
+function face(x, y, k, mood) { g.save(); g.translate(x, y); g.scale(k, k); g.lineWidth = 1; g.strokeStyle = INK; g.lineCap = "round"; for (const q of [-1, 1]) { g.beginPath(); if (mood === "ouch") { g.moveTo(q * 4.4, -2); g.lineTo(q * 2, -0.4); g.lineTo(q * 4.4, 1.2); g.stroke(); } else if (mood === "joy" || t % 3.4 < 0.12) { g.arc(q * 3.1, 0.5, 1.5, Math.PI, 0); g.stroke(); } else { g.ellipse(q * 3.1, 0, 1.1, 1.5, 0, 0, 7); g.fillStyle = INK; g.fill(); } } g.beginPath(); if (mood === "joy") { g.arc(0, 1.8, 1.7, 0, Math.PI); g.closePath(); g.fillStyle = "#b8303a"; g.fill(); } else g.arc(0, mood === "ouch" ? 4 : 1.8, 1.2, mood === "ouch" ? Math.PI : 0, mood === "ouch" ? 0 : Math.PI); g.stroke(); g.restore(); }
+function thing(i, h, sx, sy, mood) { const k = h / 100; g.save(); g.scale(k * sx, k * sy); g.lineWidth = Math.min(2.6, 0.75 / k); g.lineJoin = g.lineCap = "round"; g.strokeStyle = INK; const f = DRAW[i](); face(f[0], f[1], f[2] * 1.1, mood); g.restore(); }
+function hammer() { const a = swing > 0 ? (swing > 0.72 ? (1 - swing) / 0.28 : swing / 0.72) : 0, y = Math.max(19, tip()); g.save(); g.translate(W / 2 + 17, y - 1); g.rotate((1 - ease(a)) * 0.95 + Math.sin(t * 2) * 0.03); g.lineWidth = 0.75; g.strokeStyle = INK; g.lineJoin = "round"; box(-14, -5.5, 25, 3.2, 1.6, "#ffd23f"); box(-21, -13, 9, 4, 1.4, "#e8432f"); for (const q of [0, 1, 2]) box(-20 + 0.4, -9.2 + q * 2.1, 7.2, 2, 0.8, "#ff8a75"); box(-21, -3, 9, 3.6, 1.4, "#e8432f"); g.restore(); }
+function draw() {
+  const f = FORMS[s.form], p = PLACE[f[4]], up = rise(), space = clamp(up / 160, 0, 1); g.setTransform(U, 0, 0, U, 0, 0); g.fillStyle = p[0]; g.fillRect(0, 0, W, 100); if (space) { g.globalAlpha = space; g.fillStyle = "#0f1230"; g.fillRect(0, 0, W, 100); g.globalAlpha = 1; }
+  if (f[4] > 1) { g.fillStyle = "#ffffffb0"; for (let i = 0; i < 34; i++) { g.beginPath(); g.arc((i * 31.7) % W, ((i * 17.9) % 70) + (up * 0.15) % 70, 0.22 + (i % 3) * 0.12, 0, 7); g.fill(); } if (f[4] === 2) { g.fillStyle = "#ffffff22"; for (let i = 0; i < W / 9; i++) g.fillRect(i * 9 + 1, FLOOR - 12 - ((i * 7) % 5) * 4, 7, 40); } } else { g.fillStyle = "#ffffff14"; for (let r = 0; r < 8; r++) for (let i = -1; i < W / 16; i++) g.fillRect(i * 16 + (r % 2) * 8 + 0.5, r * 9.6 + 0.5, 15, 8.6); }
+  const gy = FLOOR + up * 0.6; g.fillStyle = p[1]; g.fillRect(0, gy, W, 100); g.fillStyle = p[2]; g.fillRect(0, gy + 3.5, W, 1.2); const mood = wob > 0.25 ? "ouch" : pop > 0.2 || morph > 0 || fly ? "joy" : "", sq = Math.sin(pop * 9) * pop * 0.16; g.save(); g.translate(W / 2 + (fly && fly < 0.95 ? Math.sin(t * 70) * 0.4 : 0), FLOOR - (fly ? Math.min(up, 400) : 0)); g.fillStyle = "#0003"; if (!fly) { g.beginPath(); g.ellipse(0, 0.4, 9, 1.2, 0, 0, 7); g.fill(); } g.rotate(Math.sin(wob * 16) * wob * 0.13); if (up < 200) thing(s.form, height(), 1 - sq, 1 + sq, mood); g.restore(); if (!fly && playing) hammer();
+  if (morph > 0.9) { g.globalAlpha = (morph - 0.9) * 1.8; g.fillStyle = "#fff"; g.fillRect(0, 0, W, 100); g.globalAlpha = 1; }
+  if (playing && !fly) { const w = Math.min(W - 8, 74), x = (W - w) / 2, y = 89; g.lineWidth = 0.7; g.strokeStyle = INK; g.save(); g.beginPath(); g.roundRect(x, y, w, 6, 3); g.fillStyle = "#fff"; g.fill(); g.clip(); g.fillStyle = "#35b57c"; g.fillRect(x + (zone.c - zone.w / 2) * w, y, zone.w * w, 6); g.fillStyle = "#ffd23f"; g.fillRect(x + (zone.c - zone.w * 0.15) * w, y, zone.w * 0.3 * w, 6); g.restore(); g.beginPath(); g.roundRect(x, y, w, 6, 3); g.stroke(); box(x + mark * w - 0.9, y - 1.6, 1.8, 9.2, 0.9, "#e8432f"); const n = f[2]; for (let i = 0; i < n; i++) { g.beginPath(); g.arc(W / 2 + (i - (n - 1) / 2) * 4.4, 84.4, 1.3, 0, 7); fill(i < s.hits ? "#ffd23f" : "#ffffff"); } }
+  g.textAlign = "center"; g.lineJoin = "round"; for (const b of bits) { g.globalAlpha = Math.min(1, (b.len - b.t) * 4); g.fillStyle = b.c; if (b.text) { g.font = '6px "Black Han Sans",sans-serif'; g.lineWidth = 1.3; g.strokeStyle = INK; g.strokeText(b.text, b.x, b.y); g.fillText(b.text, b.x, b.y); } else { g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); } } g.globalAlpha = 1;
+}
+let prev = 0; function frame(ms) { const dt = Math.min(0.04, (ms - prev) / 1000 || 0); prev = ms; if (!document.hidden && !sim) { step(dt); draw(); } requestAnimationFrame(frame); }
+function fit() { const d = Math.min(devicePixelRatio || 1, 2.5), w = innerWidth, h = innerHeight; if (!w || !h) return; cv.width = w * d; cv.height = h * d; U = (h * d) / 100; W = w / (h / 100); } addEventListener("resize", fit);
+
+// ---- screens and input ----
+function card(end) { $("card").hidden = false; const going = s.form > 0 || s.hits > 0; $("title").textContent = end ? "로켓 발사!" : "이쑤시개 키우기"; $("text").textContent = end ? `이쑤시개가 ${s.taps}번 만에 우주로 갔어요. 최고 기록은 ${s.best}번이에요.` : going ? `${FORMS[s.form][0]}까지 키웠어요.` : `막대가 초록 칸에 올 때 화면을 치세요. 노란 칸은 두 배!${s.best ? ` 최고 기록 ${s.best}번.` : ""}`; $("go").textContent = end ? "새 이쑤시개 키우기" : going ? "이어서 키우기" : "시작"; $("again").hidden = end || !going; }
+function begin(reset) { wake(); if (reset || s.over) s = { form: 0, hits: 0, taps: 0, best: s.best, over: false }; save(); fly = morph = wob = pop = swing = streak = 0; bits = []; hold = 0.3; newZone(); hud(); $("card").hidden = true; playing = true; cv.focus({ preventScroll: true }); }
+$("go").onclick = () => begin(false); $("again").onclick = () => begin(true); $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "소리 끔" : "소리 켬"; $("mute").setAttribute("aria-pressed", muted); cv.focus({ preventScroll: true }); };
+cv.addEventListener("pointerdown", () => { wake(); tap(); }); addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && playing && !e.repeat && !e.target.closest("button")) { e.preventDefault(); tap(); } });
+fit(); hud(); card(false); requestAnimationFrame(frame);
+// For checks: a player whose taps land off by up to `miss` seconds.
+globalThis.pickDebug = { get s() { return s; }, get playing() { return playing; }, get on() { return hold <= 0 && Math.abs(mark - zone.c) < zone.w * 0.3; }, run(miss, until = 99) { sim = true; let n = 0, wait = null; while (!fly && s.form < until && n < 3000) { step(1 / 60); n += 1 / 60; if (hold <= 0) { if (wait === null && Math.abs(mark - zone.c) < 0.02) wait = Math.random() * miss; else if (wait !== null && (wait -= 1 / 60) <= 0) { wait = null; tap(); } } } sim = false; return Math.round(n); } };
+</script>
+</body>
+</html>
