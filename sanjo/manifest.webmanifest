@@ -1,0 +1,11 @@
+{
+  "name": "산조: 산을 그리면 가락이 되는 그림",
+  "short_name": "산조",
+  "description": "능선을 그으면 수묵 산수화가 되고, 그 능선이 가야금 가락으로 연주됩니다.",
+  "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#1d3a57", "theme_color": "#1d3a57",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

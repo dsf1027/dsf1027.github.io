@@ -1,0 +1,57 @@
+/* The painting is mounted on indigo silk, like a scroll. The seal red is used once, for playing. */
+:root { color-scheme: dark; --silk: #1d3a57; --silk2: #294c6d; --thread: #7f9db5; --ink: #f3f1eb; --soft: #b9cbd9; --seal: #cf3a24; --paper: #f3f1eb; }
+:root.night { --silk: #0f1424; --silk2: #1f2740; --thread: #7a6a45; --ink: #f4e3bb; --soft: #bfae86; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; background: var(--silk); color: var(--ink); font: 16px/1.4 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; transition: background .8s; overflow: hidden; }
+header { display: flex; align-items: center; gap: 18px; padding: 10px clamp(12px, 3vw, 36px) 8px; }
+h1 { margin: 0; font: 900 32px/1 "Hahmlet", "Nanum Myeongjo", serif; }
+#say { flex: 1; margin: 0; color: var(--soft); font-size: 15px; }
+nav { display: flex; gap: 6px; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { min-height: 44px; border: 0; background: var(--silk2); border-radius: 4px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+button:hover { background: color-mix(in srgb, var(--silk2), var(--ink) 12%); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+nav button { background: none; padding: 0 10px; }
+#stage { position: relative; margin: 0 clamp(8px, 3vw, 36px); box-shadow: 0 0 0 1px var(--silk), 0 0 0 5px var(--thread); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
+#tray { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 22px; align-items: center; padding: 16px clamp(12px, 3vw, 36px) 14px; }
+#tools { grid-row: 1 / 3; display: flex; gap: 4px; }
+#tools button { display: grid; justify-items: center; align-content: center; min-width: 74px; height: 98px; padding: 6px; background: none; line-height: 1.25; }
+#tools svg { width: 46px; height: 22px; margin-bottom: 7px; }
+#tools b { font-size: 14px; } #tools small { font-size: 13px; color: var(--soft); }
+#tools button[aria-checked=true] { background: var(--paper); color: #1b2430; } #tools button[aria-checked=true] small { color: #55616e; }
+svg { fill: currentColor; } .ln { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tune { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#tune label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--soft); }
+i { font-style: normal; }
+select { height: 44px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--silk2); color: var(--ink); font-size: 16px; }
+#undo, #redo { padding: 0 11px; } #undo svg, #redo svg { width: 20px; display: block; }
+#night[aria-pressed=true] { background: #e6bd6a; color: #1a2140; }
+#nameForm { display: flex; gap: 6px; align-items: center; }
+#play { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; background: var(--seal); color: #fff; border-radius: 6px; flex: none; margin-right: 6px; } #play:hover { background: #dc4a33; } #play svg { width: 26px; }
+input { flex: 1; max-width: 340px; height: 48px; padding: 0 12px; font-size: 17px; background: none; border: 0; border-bottom: 2px solid var(--thread); }
+input:focus { outline: 0; border-color: var(--ink); } ::placeholder { color: var(--soft); opacity: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+dialog { width: min(480px, calc(100vw - 24px)); max-height: 86dvh; overflow: auto; border: 0; border-radius: 6px; padding: 22px; background: var(--paper); color: #1b2430; color-scheme: light; }
+dialog::backdrop { background: rgb(8 14 26 / .62); }
+dialog h2 { margin: 0 0 14px; font: 900 24px/1.1 "Hahmlet", serif; } dialog button { background: #dfe3e4; } dialog button:hover { background: #cfd6d9; } dialog :focus-visible { outline-color: #1d3a57; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .acts button { height: 72px; background: #1d3a57; color: #fff; display: grid; align-content: center; padding: 4px; } .acts button:hover { background: #294c6d; } .acts small { font-size: 13px; color: #c3d3df; }
+#outSay { min-height: 1.4em; margin: 10px 0; font-size: 15px; } dialog label { font-size: 14px; }
+textarea { display: block; width: 100%; margin: 4px 0 12px; padding: 8px; font-size: 16px; word-break: break-all; border: 1px solid #a9b2b8; border-radius: 4px; background: #fff; color: #1b2430; resize: vertical; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; } .close { margin-left: auto; }
+#albList { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+#albList li { display: grid; grid-template-columns: 1fr auto; align-items: center; } #albList .open { grid-column: 1 / 3; padding: 0; height: auto; } #albList img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } #albList .del { background: none; font-size: 14px; }
+@media (max-width: 1080px) { #tray { grid-template-columns: minmax(0, 1fr); } #tools { grid-row: auto; } #tools button { flex: 1; min-width: 0; height: 78px; } #tools svg { margin-bottom: 3px; } }
+@media (max-width: 600px) {
+  header { gap: 10px; padding-block: 6px; flex-wrap: wrap; } h1 { font-size: 27px; } #say { order: 3; flex: 1 0 100%; font-size: 14px; min-height: 20px; margin-top: -4px; } nav { margin-left: auto; }
+  #tray { gap: 7px; padding: 12px 8px 10px; } #tools { gap: 1px; } #tools button { padding: 4px 0; height: 70px; } #tools b { font-size: 13px; letter-spacing: -.05em; } #tools svg { width: 36px; height: 18px; }
+  #tune { display: grid; grid-template-columns: 1.35fr 1.2fr .9fr 44px 44px 44px; gap: 4px; } #tune label { font-size: 0; gap: 0; } select { width: 100%; padding: 0 4px; } #tune button { padding: 0; display: grid; place-items: center; } #redo { display: none !important; } #fresh i { display: none; }
+}
+@media (max-height: 520px) {
+  body { grid-template-rows: minmax(0, 1fr) auto; } header { display: none; } #stage { margin: 8px 12px 0; }
+  #tray { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); padding: 9px 12px 6px; gap: 4px 12px; } #tools { grid-row: 1; } #tools button { height: 48px; padding: 2px; } #tools small, #tools svg { display: none; }
+  #tune { grid-column: 1 / 3; grid-row: 2; flex-wrap: nowrap; } #play { width: 48px; height: 48px; } input { height: 44px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

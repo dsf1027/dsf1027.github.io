@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산조</title>
+<meta name="claude:search" content="산조: 능선을 그으면 수묵 산수화가 되고 그 능선이 가야금, 대금, 거문고 가락으로 연주되는 악기이자 그림판. Draw mountain ridges with a finger to get an ink-wash landscape that plays itself as Korean gayageum music. Type a name to turn its Hangul into a mountain. Generative music and art toy.">
+<meta name="description" content="능선을 그으면 산수화가 되고, 산수화가 가락이 됩니다.">
+<meta name="theme-color" content="#1d3a57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;900&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>산조</h1>
+  <p id="say" role="status">능선을 그으면 산이 되고, 산이 가락이 됩니다.</p>
+  <nav>
+    <button id="albumBtn" type="button">화첩</button>
+    <button id="outBtn" type="button">내보내기</button>
+  </nav>
+</header>
+
+<main id="stage"><canvas id="cv" role="img" aria-label="수묵 산수화. 붓을 고르고 옆으로 그으면 산이 그려집니다."></canvas></main>
+
+<section id="tray" aria-label="도구">
+  <div id="tools" role="radiogroup" aria-label="붓과 소품">
+    <button type="button" role="radio" data-tool="far"><svg viewBox="0 0 48 22"><path d="M1 21 10 11l6 5 9-12 8 10 5-4 9 11z" opacity=".45"/></svg><b>먼 산</b><small>대금</small></button>
+    <button type="button" role="radio" data-tool="mid"><svg viewBox="0 0 48 22"><path d="M1 21 12 5l6 8L27 1l9 12 4-4 7 12z" opacity=".75"/></svg><b>가운데 산</b><small>가야금</small></button>
+    <button type="button" role="radio" data-tool="near"><svg viewBox="0 0 48 22"><path d="M1 21c6-9 11-14 17-13 7 2 9 6 14 5 6 0 10 3 15 8z"/></svg><b>앞산</b><small>거문고</small></button>
+    <button type="button" role="radio" data-tool="fall"><svg viewBox="0 0 48 22"><path d="M19 1v17M24 1v20M29 1v17M14 20c5 2 15 2 20 0" class="ln"/></svg><b>폭포</b><small>내리긋기</small></button>
+    <button type="button" role="radio" data-tool="pavilion"><svg viewBox="0 0 48 22"><path d="M9 11c7-2 9-5 10-9h10c1 4 3 7 10 9z"/><path d="M15 11v10M24 11v10M33 11v10" class="ln"/></svg><b>정자</b><small>풍경</small></button>
+    <button type="button" role="radio" data-tool="geese"><svg viewBox="0 0 48 22"><path d="M4 8q5-5 9 0 4-5 9 0M18 15q5-5 9 0 4-5 9 0M30 6q4-4 7 0 3-4 7 0" class="ln"/></svg><b>기러기</b><small>소금</small></button>
+    <button type="button" role="radio" data-tool="erase"><svg viewBox="0 0 48 22"><path d="M4 18c8-7 9 4 16-2s9-4 12 0 8 2 12-2" class="ln" stroke-dasharray="3 4"/></svg><b>여백</b><small>쉼</small></button>
+  </div>
+
+  <div id="tune">
+    <label>장단<select id="jd"></select></label>
+    <label>조<select id="mode"></select></label>
+    <label>계절<select id="season"></select></label>
+    <button id="night" type="button" aria-pressed="false">밤</button>
+    <button id="undo" type="button" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3" class="ln"/></svg></button>
+    <button id="redo" type="button" aria-label="다시 하기"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3" class="ln"/></svg></button>
+    <button id="fresh" type="button">새로<i>&nbsp;그리기</i></button>
+  </div>
+
+  <form id="nameForm">
+    <button id="play" type="button" aria-label="연주"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button>
+    <label class="sr" for="name">이름이나 낱말</label>
+    <input id="name" maxlength="12" autocomplete="off" placeholder="이름을 적으면 그 이름의 산" enterkeyhint="go">
+    <button id="go" type="submit">산으로</button>
+  </form>
+</section>
+
+<dialog id="out" aria-labelledby="outT">
+  <h2 id="outT">내보내기</h2>
+  <div class="acts">
+    <button type="button" data-out="png"><b>그림</b><small>PNG</small></button>
+    <button type="button" data-out="wav"><b>소리</b><small>WAV</small></button>
+    <button type="button" data-out="video"><b>영상</b><small>한 바퀴 녹화</small></button>
+  </div>
+  <p id="outSay" role="status"></p>
+  <label for="code">작품 코드</label>
+  <textarea id="code" rows="3" spellcheck="false"></textarea>
+  <div class="row"><button type="button" id="copy">복사하기</button><button type="button" id="load">이 코드 열기</button><button type="button" class="close">닫기</button></div>
+</dialog>
+
+<dialog id="album" aria-labelledby="albT">
+  <h2 id="albT">화첩</h2>
+  <p id="albEmpty">아직 담은 그림이 없습니다. 마음에 드는 산수가 나오면 담아 두세요. 이 기기에만 저장됩니다.</p>
+  <ul id="albList"></ul>
+  <div class="row"><button type="button" id="keep">지금 그림 담기</button><button type="button" class="close">닫기</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
