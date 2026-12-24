@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백 년 묵은 물건</title>
+<meta name="claude:search" content="백 년 묵은 물건: 버려진 빗자루, 고무신, 주전자, 우산, 선풍기, 리모컨을 닦고 먹이고 이야기하고 씨름하며 키우면 도깨비가 되는 물건 키우기 게임. A cosy raising and idle clicker game where neglected household objects grow into Korean dokkaebi goblins; 24 endings to collect, like a tamagotchi for objects.">
+<meta name="description" content="버려진 물건을 주워 키우세요. 백 년이 묵으면 도깨비가 됩니다.">
+<meta name="theme-color" content="#6d1b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>백 년 묵은 물건</h1>
+  <p id="purse"><span id="sparks">0</span> 불씨 <small id="income"></small></p>
+  <nav><button id="where" type="button">마당</button><button id="bookBtn" type="button">도감</button><button id="shopBtn" type="button">살림</button><button id="mute" type="button" aria-pressed="false" aria-label="소리 끄기">소리</button></nav>
+</header>
+<main id="stage">
+  <canvas id="cv" role="img" aria-label="방 안에 놓인 물건"></canvas>
+  <div id="bubble" hidden><p id="line"></p><div id="picks"></div></div>
+  <div id="pick" hidden><h2 id="pickT">어떤 물건을 데려올까요?</h2><ul id="kinds"></ul></div>
+  <div id="born" hidden><p id="bornK"></p><h2 id="bornN"></h2><p id="bornD"></p><button id="bornOk" type="button">마당에 풀어 주기</button></div>
+  <div id="ring" hidden><p id="ringT"></p><div id="bar"><i id="zone"></i><b id="mark"></b></div><button id="push" type="button">밀어!</button></div>
+</main>
+<section id="panel">
+  <div id="life"><p id="who"></p><div id="age" role="progressbar" aria-label="나이" aria-valuemin="0" aria-valuemax="100"><i></i></div><ul id="tempers"></ul></div>
+  <div id="acts">
+    <button id="feed" type="button"><b>메밀묵</b><small></small><i></i></button>
+    <button id="talk" type="button"><b>이야기</b><small></small><i></i></button>
+    <button id="sumo" type="button"><b>씨름</b><small></small><i></i></button>
+  </div>
+  <p id="say" role="status"></p>
+</section>
+<dialog id="book" aria-labelledby="bookT"><h2 id="bookT">도깨비 도감</h2><p id="bookN"></p><ul id="cards"></ul><button type="button" class="close">닫기</button></dialog>
+<dialog id="shop" aria-labelledby="shopT"><h2 id="shopT">살림</h2><ul id="goods"></ul><div class="row"><button type="button" id="reset">처음부터</button><button type="button" class="close">닫기</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
