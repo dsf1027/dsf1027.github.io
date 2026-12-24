@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아기 용 육성 일기</title>
+<meta name="claude:search" content="아기 용 육성 일기: 알을 품어 깨운 아기 용을 한 해 동안 가르치고 놀아 주며 키우는 3D 육성 게임. 키운 대로 뿔, 날개, 색이 바뀌고 결말은 열다섯 가지. A cute 3D raising sim: hatch a baby dragon, plan its weeks (fire breathing, swimming, cloud riding, study, baking, singing), and see which of fifteen grown-up dragons it becomes.">
+<meta name="description" content="알에서 깨어난 아기 용을 한 해 동안 키워 보세요. 키운 대로 자랍니다.">
+<meta name="theme-color" content="#3d3a7c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <canvas id="cv" role="img" aria-label="구름 위 섬에 사는 용"></canvas>
+  <p id="date"></p>
+  <nav><button id="bookBtn" type="button">앨범</button><button id="mute" type="button" aria-pressed="false">소리</button></nav>
+  <p id="line" role="status"></p>
+  <div id="talk" class="card" hidden><p id="talkQ"></p><div id="talkA"></div></div>
+  <div id="egg" class="card" hidden><h1>아기 용 육성 일기</h1><p id="eggP"></p><div id="nests"></div><form id="nameF" hidden><label for="nameI">이름</label><input id="nameI" maxlength="6" autocomplete="off" required><button type="submit">알 품기</button></form></div>
+  <div id="feast" class="card" hidden><h2 id="feastT"></h2><p id="feastP"></p><div id="feastA"></div><div id="bar" hidden><i></i><b></b></div><button id="hit" type="button" hidden>지금!</button></div>
+  <div id="fin" class="card" hidden><p id="finP"></p><h2 id="finT"></h2><p id="finD"></p><p id="finS"></p><button id="finB" type="button">새 알 데려오기</button></div>
+  <p id="fail" class="card" hidden>이 기기의 브라우저가 3D 화면(WebGL)을 열지 못했습니다. 다른 브라우저에서 열어 주세요.</p>
+</main>
+<section id="panel" hidden>
+  <div id="who"><h2 id="name"></h2><p id="stage"></p></div>
+  <div id="vital"><label>기운<span class="g"><i id="e"></i></span></label><label>기분<span class="g"><i id="m"></i></span></label></div>
+  <ul id="stats"></ul>
+  <div id="plan"><button type="button"></button><button type="button"></button><button type="button"></button><button id="go" type="button">한 주 보내기</button></div>
+  <div id="acts"></div>
+  <label id="fastL"><input id="fast" type="checkbox"> 빨리 보기</label>
+</section>
+<dialog id="book" aria-labelledby="bookT"><h2 id="bookT">용 앨범</h2><p id="bookN"></p><ul id="cards"></ul><div class="row"><button id="reset" type="button">새 알부터</button><button type="button" class="close">닫기</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
